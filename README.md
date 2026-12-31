@@ -31,7 +31,6 @@ A self-checking UVM verification environment for the open-source **`dma_if_pcie`
 - [Running a Test](#running-a-test)
 - [Reading a Result](#reading-a-result)
 - [Project Scope and Notes](#project-scope-and-notes)
-- [Not Covered](#not-covered)
 - [Licence](#licence)
 - [Reference Design](#reference-design)
 
@@ -439,16 +438,6 @@ Functional coverage is printed by the coverage collector at the end of every run
 - The 3DW/4DW, MPS, MRRS, RCB, byte-enable, tag, completion, and 4 KB boundary scenarios are exercised within the configured testbench environment.
 - The RTL files originate from the upstream `verilog-pcie` project and are redistributed unmodified under its MIT licence, with their original headers. See the Licence section.
 - Simulation outputs such as generated work libraries, waveform databases, logs, and temporary backup files are not required as source deliverables. Keep the repository focused on source, documentation, and reproducible setup files.
-
-## Not Covered
-
-What this environment deliberately does not do, so the scope is not read as wider than it is:
-
-- **Sequence numbers.** The DUT's transmit sequence-number inputs are tied off and `TX_SEQ_NUM_ENABLE` is 0, so sequence-number tracking is not exercised.
-- **RAM backpressure.** The RAM model is the upstream `dma_psdpram` with a fixed two-stage latency, so a stalled read response is never tested.
-- **One configuration.** 256-bit TLP data, 128-bit header, 128-byte MPS and MRRS, 64-byte RCB, immediate writes enabled. The 128-byte limits are constants in the host monitor and in the covergroups, not parameters, so changing the DUT's `max_read_request_size` or `max_payload_size` in `testbench.sv` would silently invalidate both the protocol checks and the length bins.
-- **DUT status outputs.** `status_error_cor`, `status_error_uncor` and the `stat_*` ports are left unconnected and unchecked.
-- **Internals.** All checking is at the interfaces plus the RAM backdoor; there are no assertions or coverage inside the DUT.
 
 ## Licence
 
