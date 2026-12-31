@@ -17,3 +17,8 @@ vsim.wlf
 .DS_Store
 Thumbs.db
 .vscode/
+
+# QuestaSim coverage and run artefacts
+coverage_report/
+modelsim.ini
+logs/

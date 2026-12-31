@@ -6,7 +6,7 @@ A self-checking UVM verification environment for the open-source **`dma_if_pcie`
 
 **Author:** Nour Ibrahim El Morsy Omar  
 **Tools:** SystemVerilog · UVM · QuestaSim  
-**DUT:** `dma_if_pcie` — read path, write path and agent and immediate-write support
+**DUT:** `dma_if_pcie` — read path, write path and immediate-write support
 
 ---
 
@@ -26,8 +26,13 @@ A self-checking UVM verification environment for the open-source **`dma_if_pcie`
 - [Debugging Case Study: Write Scoreboard Timing](#debugging-case-study-write-scoreboard-timing)
 - [Simulation Results](#simulation-results)
 - [Repository Structure](#repository-structure)
-- [Running the Tests](#running-the-tests)
+- [Prerequisites](#prerequisites)
+- [Compiling](#compiling)
+- [Running a Test](#running-a-test)
+- [Reading a Result](#reading-a-result)
 - [Project Scope and Notes](#project-scope-and-notes)
+- [Not Covered](#not-covered)
+- [Licence](#licence)
 - [Reference Design](#reference-design)
 
 ---
@@ -179,7 +184,7 @@ The testbench uses multiple independent checks so that a single checker is not r
 | Descriptor status | The reported status matches the expected status, including the explicitly injected completion error cases. |
 | Unexpected Host writes | Every Host Memory address written by the Host model must belong to a range requested by a descriptor. An unrequested byte is an error. |
 | Full local RAM comparison | The complete 64 KB RAM is checked at the end of the test to catch writes outside the descriptor ranges. |
-| PCIe request protocol checks | Request TLPs must obey the configured maximum size, must not cross a 4 KB boundary, must use 4DW format for addresses above 4 GB, and must have legal byte enables. |
+| PCIe request protocol checks | Request TLPs must obey the configured maximum size, must not cross a 4 KB boundary, must not use a 4DW header for an address that fits in 32 bits, and must have legal byte enables. |
 
 ### RAM backdoor checking
 
@@ -274,23 +279,30 @@ The results below are from the completed project runs documented in the presenta
 | Reset recovery | Passed on **three seeds** |
 | Injected RTL faults detected | **3 / 3** |
 
-The original RTL passed the complete nine-test regression with zero UVM errors. Each of the three injected faulty builds failed through its intended checker.
+The original RTL passed the complete nine-test regression with zero UVM errors. Each of the three injected faulty builds failed through its intended checker. These figures are from the runs recorded in the project presentation in `docs/`.
 
 ## Repository Structure
 
-The source archive is organized into the following main directories:
+The repository is laid out like this:
 
 ```text
-pcie-dma-uvm-verification/
+PCIe_DMA_Verification_TLP/
 ├── README.md
+├── LICENSE                          this project, MIT
+├── LICENSES/
+│   └── verilog-pcie-COPYING         upstream MIT notice (Alex Forencich)
+├── filelist.f                       compile order
+├── run.do                           QuestaSim compile, run, coverage
+├── Makefile                         compile / run / regression
+├── .gitignore
 ├── docs/
 │   └── PCIe_DMA_Verification_TLP_Nour.pdf
-├── rtl/
+├── rtl/                             upstream DUT, unmodified
 │   ├── dma_if_pcie.v
 │   ├── dma_if_pcie_rd.v
 │   └── dma_if_pcie_wr.v
 └── tb/
-    ├── testbench.sv
+    ├── testbench.sv                 top: interfaces, DUT, RAM model, run_test
     ├── env/
     │   ├── pcie_dma_env.sv
     │   ├── pcie_dma_model.sv
@@ -298,17 +310,54 @@ pcie-dma-uvm-verification/
     │   ├── pcie_dma_coverage.sv
     │   └── pcie_dma_pkg.sv
     ├── host_agent/
-    │   ├── Host agent, driver, monitor, sequencer and responder
-    │   ├── Host interface, transaction items and configuration
-    │   ├── Host Memory model and write handler
-    │   └── Host package and supporting types
+    │   ├── pcie_dma_host_agent.sv
+    │   ├── pcie_dma_host_agent_config.sv
+    │   ├── pcie_dma_host_driver.sv
+    │   ├── pcie_dma_host_if.sv
+    │   ├── pcie_dma_host_item_base.sv
+    │   ├── pcie_dma_host_item_drv.sv
+    │   ├── pcie_dma_host_item_mon.sv
+    │   ├── pcie_dma_host_memory.sv
+    │   ├── pcie_dma_host_monitor.sv
+    │   ├── pcie_dma_host_pkg.sv
+    │   ├── pcie_dma_host_sequence_base.sv
+    │   ├── pcie_dma_host_sequence_responder.sv
+    │   ├── pcie_dma_host_sequencer.sv
+    │   ├── pcie_dma_host_types.sv
+    │   └── pcie_dma_host_write_handler.sv
     ├── rd_desc_agent/
-    │   └── Read Descriptor agent, driver, monitor, sequencer, interface and sequences
+    │   ├── pcie_dma_rd_desc_agent.sv
+    │   ├── pcie_dma_rd_desc_agent_config.sv
+    │   ├── pcie_dma_rd_desc_driver.sv
+    │   ├── pcie_dma_rd_desc_if.sv
+    │   ├── pcie_dma_rd_desc_item_base.sv
+    │   ├── pcie_dma_rd_desc_item_drv.sv
+    │   ├── pcie_dma_rd_desc_item_mon.sv
+    │   ├── pcie_dma_rd_desc_monitor.sv
+    │   ├── pcie_dma_rd_desc_pkg.sv
+    │   ├── pcie_dma_rd_desc_seq_base.sv
+    │   ├── pcie_dma_rd_desc_seq_simple.sv
+    │   ├── pcie_dma_rd_desc_sequencer.sv
+    │   └── pcie_dma_rd_desc_types.sv
     ├── wr_desc_agent/
-    │   └── Write Descriptor agent, driver, monitor, sequencer, interface and sequences
+    │   ├── pcie_dma_wr_desc_agent.sv
+    │   ├── pcie_dma_wr_desc_agent_config.sv
+    │   ├── pcie_dma_wr_desc_driver.sv
+    │   ├── pcie_dma_wr_desc_if.sv
+    │   ├── pcie_dma_wr_desc_item_base.sv
+    │   ├── pcie_dma_wr_desc_item_drv.sv
+    │   ├── pcie_dma_wr_desc_item_mon.sv
+    │   ├── pcie_dma_wr_desc_monitor.sv
+    │   ├── pcie_dma_wr_desc_pkg.sv
+    │   ├── pcie_dma_wr_desc_seq_base.sv
+    │   ├── pcie_dma_wr_desc_seq_simple.sv
+    │   ├── pcie_dma_wr_desc_sequencer.sv
+    │   └── pcie_dma_wr_desc_types.sv
     ├── models/
     │   └── dma_psdpram.v
     └── tests/
+        ├── pcie_dma_test_pkg.sv
+        ├── pcie_dma_test_base.sv
         ├── pcie_dma_test_rd_desc_simple.sv
         ├── pcie_dma_test_rd_desc_random.sv
         ├── pcie_dma_test_wr_desc_simple.sv
@@ -317,33 +366,94 @@ pcie-dma-uvm-verification/
         ├── pcie_dma_test_rd_reorder.sv
         ├── pcie_dma_test_reset.sv
         ├── pcie_dma_test_wr_imm.sv
-        ├── pcie_dma_test_coverage_holes.sv
-        └── pcie_dma_test_pkg.sv
+        └── pcie_dma_test_coverage_holes.sv
 ```
 
-The Host Agent and descriptor-agent directories contain the individual SystemVerilog components shown above; the tree abbreviates their filenames to keep the overview readable.
+The three agent directories hold one file per UVM component: agent, agent config, driver, monitor, sequencer, sequences, item classes, interface and package. `tb/env/pcie_dma_pkg.sv` includes the environment, the model, the scoreboard and the coverage collector; `tb/tests/pcie_dma_test_pkg.sv` includes the nine test classes.
 
-## Running the Tests
+## Prerequisites
 
-The project was developed and debugged using **QuestaSim**. The simulation top is `testbench` and the testbench uses UVM test selection.
+- **QuestaSim with UVM support.** A licence seat is required; this does not run on the free ModelSim starter editions. The read scoreboard reads the DUT's RAM through `uvm_hdl_read` and writes it back through `uvm_hdl_deposit`, so it needs the Questa UVM build rather than a plain UVM library.
+- Nothing else. The DUT and the RAM model are vendored in `rtl/` and `tb/models/`, so there is no submodule to fetch and no package manager.
 
-A typical run is selected through the UVM test name after the required SystemVerilog packages, interfaces, agents, environment, test classes, RAM model, and RTL dependencies have been compiled into the Questa `work` library.
+## Compiling
 
-For example, from a compiled simulation directory, the top-level simulation can be launched with:
+The RTL is Verilog-2001 and the testbench is SystemVerilog, so they are compiled in one order with different language settings. `filelist.f` holds that order:
 
 ```text
-vsim -c work.testbench
+rtl/dma_if_pcie.v
+rtl/dma_if_pcie_rd.v
+rtl/dma_if_pcie_wr.v
+tb/models/dma_psdpram.v
+tb/testbench.sv
 ```
 
-Select a test using the testbench's registered UVM test class name (for example, the class corresponding to `rd_desc_simple`). The complete compile file list and exact compile order must match the RTL dependencies and Questa/UVM installation used for the run; they should be maintained with the project when preparing a reproducible setup script.
+`tb/testbench.sv` pulls in every package and interface through `` `include ``, using bare filenames, so the six `tb` directories have to be on the include path.
+
+```text
+vlib work
+vlog rtl/dma_if_pcie.v rtl/dma_if_pcie_rd.v rtl/dma_if_pcie_wr.v tb/models/dma_psdpram.v
+vlog -sv +incdir+tb+tb/env+tb/host_agent+tb/rd_desc_agent+tb/wr_desc_agent+tb/tests tb/testbench.sv
+```
+
+`make compile`, or `vsim -c -do "do run.do"`, does the same thing.
+
+## Running a Test
+
+The top is `testbench`. The test is selected with `+UVM_TESTNAME`, and there is no other switch:
+
+```text
+vsim -c -voptargs="+acc" work.testbench +UVM_TESTNAME=pcie_dma_test_rd_desc_simple -do "run -all; quit -f"
+```
+
+`-voptargs="+acc"` matters: the read scoreboard reads the RAM through the backdoor path `testbench.ram.genblk1[i].mem_reg[j]`, so vopt must leave that hierarchy visible.
+
+| Test class | Corresponds to |
+|---|---|
+| `pcie_dma_test_rd_desc_simple` | `rd_desc_simple` |
+| `pcie_dma_test_rd_desc_random` | `rd_desc_random` |
+| `pcie_dma_test_wr_desc_simple` | `wr_desc_simple` |
+| `pcie_dma_test_wr_desc_random` | `wr_desc_random` |
+| `pcie_dma_test_rd_error` | `rd_error` |
+| `pcie_dma_test_rd_reorder` | `rd_reorder` |
+| `pcie_dma_test_reset` | `reset` |
+| `pcie_dma_test_wr_imm` | `wr_imm` |
+| `pcie_dma_test_coverage_holes` | `coverage_holes` |
+
+The whole regression, one log per test under `logs/`:
+
+```text
+make regression
+```
+
+## Reading a Result
+
+A run passes when the UVM report at the end of the transcript reads `UVM_ERROR : 0` and `UVM_FATAL : 0`. Every test also carries its own timeout, so a hang ends in a `TIMEOUT` fatal instead of a stalled simulation.
+
+Functional coverage is printed by the coverage collector at the end of every run: one line per covergroup, coverpoint and cross, from `pcie_dma_coverage::coverage2string()`. The percentages in the results table above are those printed numbers. The current flow does not write a Questa coverage database; add `-cover bcestxf` to `vlog` and `-coverage` to `vsim` if you also want a `.ucdb` for `vcover report`.
 
 ## Project Scope and Notes
 
 - This is a **Digital Verification** project. The work focuses on building and validating the UVM testbench for the existing open-source DMA RTL; it is not a redesign of the DMA engine.
 - Verification is performed at the **PCIe Transaction Layer / TLP level**. The project does not claim to verify the PCIe electrical, PHY, or full Link Training and Status State Machine behavior.
 - The 3DW/4DW, MPS, MRRS, RCB, byte-enable, tag, completion, and 4 KB boundary scenarios are exercised within the configured testbench environment.
-- The RTL files originate from the upstream `verilog-pcie` project. Preserve the upstream copyright and license notices when redistributing those files, and include the applicable upstream license file when publishing the RTL source.
+- The RTL files originate from the upstream `verilog-pcie` project and are redistributed unmodified under its MIT licence, with their original headers. See the Licence section.
 - Simulation outputs such as generated work libraries, waveform databases, logs, and temporary backup files are not required as source deliverables. Keep the repository focused on source, documentation, and reproducible setup files.
+
+## Not Covered
+
+What this environment deliberately does not do, so the scope is not read as wider than it is:
+
+- **Sequence numbers.** The DUT's transmit sequence-number inputs are tied off and `TX_SEQ_NUM_ENABLE` is 0, so sequence-number tracking is not exercised.
+- **RAM backpressure.** The RAM model is the upstream `dma_psdpram` with a fixed two-stage latency, so a stalled read response is never tested.
+- **One configuration.** 256-bit TLP data, 128-bit header, 128-byte MPS and MRRS, 64-byte RCB, immediate writes enabled. The 128-byte limits are constants in the host monitor and in the covergroups, not parameters, so changing the DUT's `max_read_request_size` or `max_payload_size` in `testbench.sv` would silently invalidate both the protocol checks and the length bins.
+- **DUT status outputs.** `status_error_cor`, `status_error_uncor` and the `stat_*` ports are left unconnected and unchecked.
+- **Internals.** All checking is at the interfaces plus the RAM backdoor; there are no assertions or coverage inside the DUT.
+
+## Licence
+
+- **This project** (testbench, scripts, documentation): MIT, Copyright (c) 2026 Nour Ibrahim El Morsy Omar. See [`LICENSE`](LICENSE).
+- **Third-party files, unmodified:** `rtl/dma_if_pcie.v`, `rtl/dma_if_pcie_rd.v`, `rtl/dma_if_pcie_wr.v` and `tb/models/dma_psdpram.v` come from [alexforencich/verilog-pcie](https://github.com/alexforencich/verilog-pcie), Copyright (c) Alex Forencich, MIT. See [`LICENSES/verilog-pcie-COPYING`](LICENSES/verilog-pcie-COPYING). They keep their original headers and are not covered by the MIT licence above. The faults described earlier were injected into throwaway copies of these files, not into the copies in this repository.
 
 ## Reference Design
 
