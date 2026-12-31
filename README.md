@@ -31,7 +31,6 @@ A self-checking UVM verification environment for the open-source **`dma_if_pcie`
 - [Running a Test](#running-a-test)
 - [Reading a Result](#reading-a-result)
 - [Project Scope and Notes](#project-scope-and-notes)
-- [Licence](#licence)
 - [Reference Design](#reference-design)
 
 ---
@@ -287,9 +286,6 @@ The repository is laid out like this:
 ```text
 PCIe_DMA_Verification_TLP/
 ├── README.md
-├── LICENSE                          this project, MIT
-├── LICENSES/
-│   └── verilog-pcie-COPYING         upstream MIT notice (Alex Forencich)
 ├── filelist.f                       compile order
 ├── run.do                           QuestaSim compile, run, coverage
 ├── Makefile                         compile / run / regression
@@ -436,13 +432,8 @@ Functional coverage is printed by the coverage collector at the end of every run
 - This is a **Digital Verification** project. The work focuses on building and validating the UVM testbench for the existing open-source DMA RTL; it is not a redesign of the DMA engine.
 - Verification is performed at the **PCIe Transaction Layer / TLP level**. The project does not claim to verify the PCIe electrical, PHY, or full Link Training and Status State Machine behavior.
 - The 3DW/4DW, MPS, MRRS, RCB, byte-enable, tag, completion, and 4 KB boundary scenarios are exercised within the configured testbench environment.
-- The RTL files originate from the upstream `verilog-pcie` project and are redistributed unmodified under its MIT licence, with their original headers. See the Licence section.
+- The RTL files originate from the upstream `verilog-pcie` project and are redistributed unmodified, with their original headers.
 - Simulation outputs such as generated work libraries, waveform databases, logs, and temporary backup files are not required as source deliverables. Keep the repository focused on source, documentation, and reproducible setup files.
-
-## Licence
-
-- **This project** (testbench, scripts, documentation): MIT, Copyright (c) 2026 Nour Ibrahim El Morsy Omar. See [`LICENSE`](LICENSE).
-- **Third-party files, unmodified:** `rtl/dma_if_pcie.v`, `rtl/dma_if_pcie_rd.v`, `rtl/dma_if_pcie_wr.v` and `tb/models/dma_psdpram.v` come from [alexforencich/verilog-pcie](https://github.com/alexforencich/verilog-pcie), Copyright (c) Alex Forencich, MIT. See [`LICENSES/verilog-pcie-COPYING`](LICENSES/verilog-pcie-COPYING). They keep their original headers and are not covered by the MIT licence above. The faults described earlier were injected into throwaway copies of these files, not into the copies in this repository.
 
 ## Reference Design
 
