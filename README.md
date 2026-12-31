@@ -6,7 +6,7 @@ A self-checking UVM verification environment for the open-source **`dma_if_pcie`
 
 **Author:** Nour Ibrahim El Morsy Omar  
 **Tools:** SystemVerilog · UVM · QuestaSim  
-**DUT:** `dma_if_pcie` — read path, write path,Root complex agent and immediate-write support
+**DUT:** `dma_if_pcie` — read path, write path and agent and immediate-write support
 
 ---
 
