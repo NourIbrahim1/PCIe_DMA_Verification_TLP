@@ -368,7 +368,7 @@ The three agent directories hold one file per UVM component: agent, agent config
 
 ## Prerequisites
 
-- **QuestaSim with UVM support.** A licence seat is required; this does not run on the free ModelSim starter editions. The read scoreboard reads the DUT's RAM through `uvm_hdl_read` and writes it back through `uvm_hdl_deposit`, so it needs the Questa UVM build rather than a plain UVM library.
+- **QuestaSim with UVM support.** A QuestaSim seat is required; this does not run on the free ModelSim starter editions. The read scoreboard reads the DUT's RAM through `uvm_hdl_read` and writes it back through `uvm_hdl_deposit`, so it needs the Questa UVM build rather than a plain UVM library.
 - Nothing else. The DUT and the RAM model are vendored in `rtl/` and `tb/models/`, so there is no submodule to fetch and no package manager.
 
 ## Compiling
